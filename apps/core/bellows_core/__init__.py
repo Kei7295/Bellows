@@ -1,4 +1,4 @@
 """Bellows core package."""
 
-__version__ = "0.0.1-beta"
-BUILD = "2026.10.31"
+__version__ = "0.0.2-beta.1"
+BUILD = "2026.12.14"

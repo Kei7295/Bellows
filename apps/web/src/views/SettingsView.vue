@@ -117,6 +117,32 @@
       <Card padding="lg">
         <div class="flex items-start justify-between gap-3">
           <div>
+            <h2 class="text-[14px] font-semibold">演示管线</h2>
+            <p class="mt-1 text-[11.5px] text-muted-foreground">内核自带的模拟消息发生器，BETA 用来验收界面与事件流。</p>
+          </div>
+          <RadioTower :size="16" class="text-muted-foreground" />
+        </div>
+        <div class="mt-5 divide-y divide-border">
+          <div class="flex items-center justify-between gap-4 py-3">
+            <div>
+              <p class="text-[12.5px] font-medium">启用演示管线</p>
+              <p class="mt-0.5 text-[11px] text-muted-foreground">关闭后 `mode=demo` 实例不会再收到模拟消息。重启后保持一致。</p>
+            </div>
+            <Switch v-model="demoEnabled" size="sm" />
+          </div>
+          <div class="flex items-center justify-between gap-4 py-3">
+            <div>
+              <p class="text-[12.5px] font-medium">演示实例状态跟随</p>
+              <p class="mt-0.5 text-[11px] text-muted-foreground">关闭演示时，自动把所有演示实例置为 offline。</p>
+            </div>
+            <Switch v-model="demoInstancesOffline" size="sm" />
+          </div>
+        </div>
+      </Card>
+
+      <Card padding="lg">
+        <div class="flex items-start justify-between gap-3">
+          <div>
             <h2 class="text-[14px] font-semibold">内核信息</h2>
             <p class="mt-1 text-[11.5px] text-muted-foreground">只读。数据目录与版本由 Python core 上报。</p>
           </div>
@@ -160,7 +186,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { Alert, Button, Card, Input, Segmented, Select, Switch } from 'fuxsto-design'
-import { Cpu, Palette, RefreshCw, Save, Settings2, Zap } from 'lucide-vue-next'
+import { Cpu, Palette, RadioTower, RefreshCw, Save, Settings2, Zap } from 'lucide-vue-next'
 import PageHeader from '../components/PageHeader.vue'
 import { useAppStore, type ThemeMode } from '../stores/app'
 import { api } from '../api'
@@ -179,6 +205,8 @@ const groupAt = ref(true)
 const groupKeyword = ref(false)
 const privateWhitelist = ref(true)
 const cooldown = ref('10')
+const demoEnabled = ref(true)
+const demoInstancesOffline = ref(true)
 
 const themeOptions = [
   { label: '跟随系统', value: 'system' },
@@ -198,6 +226,7 @@ interface SettingsShape {
   appearance?: { theme?: ThemeMode; density?: string; animations?: boolean }
   general?: { launch_at_login?: boolean; close_to_tray?: boolean; minimize_on_close?: boolean }
   triggers?: { group_at?: boolean; group_keyword?: boolean; private_whitelist?: boolean; cooldown?: number }
+  demo?: { enabled?: boolean; instances_offline?: boolean }
 }
 
 async function load(): Promise<void> {
@@ -213,6 +242,8 @@ async function load(): Promise<void> {
     groupKeyword.value = data.triggers?.group_keyword ?? false
     privateWhitelist.value = data.triggers?.private_whitelist ?? true
     cooldown.value = String(data.triggers?.cooldown ?? 10)
+    demoEnabled.value = data.demo?.enabled ?? true
+    demoInstancesOffline.value = data.demo?.instances_offline ?? true
   } catch (e) {
     store.toast('设置读取失败', 'error', e instanceof Error ? e.message : String(e))
   }
@@ -228,6 +259,7 @@ async function save(): Promise<void> {
         group_at: groupAt.value, group_keyword: groupKeyword.value,
         private_whitelist: privateWhitelist.value, cooldown: Number(cooldown.value) || 10,
       },
+      demo: { enabled: demoEnabled.value, instances_offline: demoInstancesOffline.value },
     })
     theme.value = store.theme
     store.toast('设置已保存', 'success', '外观与触发规则已写入 SQLite')

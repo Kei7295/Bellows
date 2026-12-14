@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+## [0.0.2-beta.1] - 2026-12-14
+
+v0.0.2 系列的首个 beta：在反向 WS 之上补齐 ORBIT 正向外连，同时把「演示管线可开关」与「API 错误码/设置契约」这两条稳定化项落了地。
+
 ### 新增
 
 - 集成 [ORBIT（星轨）](https://github.com/Kei7295/XingGui-ORBIT)：风箱作为 OneBot 客户端主动外连 ORBIT 正向 WS（与 MaiBot 同方向），无需在 ORBIT 中填写风箱地址。
@@ -11,11 +15,13 @@
 - 正向 WS 客户端：生命周期与心跳订阅、`self_id` 自动更新、消息进入统一归一化管线、1s→30s 指数退避重连、WS 不可用时 HTTP 动作回退。
 - 新增 `POST /api/orbit/probe` 与 `POST /api/orbit/connect`。
 - 新增 ORBIT 探测与正向客户端 pytest 用例（含本地假 ORBIT HTTP/WS 服务）。
+- 设置页新增「演示管线」开关与「演示实例状态跟随」；关闭后 `mode=demo` 实例自动下线，重开自动恢复。
 
 ### 变更
 
 - `forward_ws` 实例从 scaffold 变为可用模式；内核启动时会自动重连开启 `auto_reconnect` 的正向实例。
 - 兼容 ORBIT 以字符串形式下发 `message` 事件。
+- `GET/PUT /api/settings` 支持嵌套字典（如 `demo.enabled`、`appearance.theme`），内核自动把它拍平到 SQLite 的点号 key，设置页直接读写嵌套对象即可。
 
 ### 已知限制
 

@@ -343,30 +343,63 @@ async def audit(request: Request, limit: int = 60):
 @router.get("/settings")
 async def get_settings(request: Request):
     db = rt_of(request).db
-    return {
-        r["key"]: json.loads(r["value_json"])
-        for r in db.query("SELECT * FROM settings")
-        if not r["key"].startswith("account:")
-    }
+    return _nest(
+        {
+            r["key"]: json.loads(r["value_json"])
+            for r in db.query("SELECT * FROM settings")
+            if not r["key"].startswith("account:")
+        }
+    )
 
 
 @router.put("/settings")
 async def put_settings(request: Request, payload: dict[str, Any]):
     rt = rt_of(request)
-    for key, value in payload.items():
+    flat = _flatten(payload)
+    for key, value in flat.items():
         rt.db.set_setting(key, value)
     entry = rt.db.log(
         "info",
         "settings",
-        f"更新设置：{', '.join(payload.keys())}",
-        {"keys": list(payload.keys())},
+        f"更新设置：{', '.join(flat.keys())}",
+        {"keys": list(flat.keys())},
     )
     rt.bus.publish("log.appended", entry)
     return {
         "ok": True,
-        "settings": {
-            r["key"]: json.loads(r["value_json"])
-            for r in rt.db.query("SELECT * FROM settings")
-            if not r["key"].startswith("account:")
-        },
+        "settings": _nest(
+            {
+                r["key"]: json.loads(r["value_json"])
+                for r in rt.db.query("SELECT * FROM settings")
+                if not r["key"].startswith("account:")
+            }
+        ),
     }
+
+
+def _flatten(tree: dict[str, Any], prefix: str = "") -> dict[str, Any]:
+    """Flatten nested dicts into dotted keys for the SQLite settings table."""
+    out: dict[str, Any] = {}
+    for k, v in tree.items():
+        key = f"{prefix}.{k}" if prefix else str(k)
+        if isinstance(v, dict):
+            out.update(_flatten(v, key))
+        else:
+            out[key] = v
+    return out
+
+
+def _nest(flat: dict[str, Any]) -> dict[str, Any]:
+    """Re-nest dotted keys for the client. Plain keys stay at root."""
+    out: dict[str, Any] = {}
+    for key, value in flat.items():
+        parts = key.split(".")
+        cursor = out
+        for part in parts[:-1]:
+            nxt = cursor.get(part)
+            if not isinstance(nxt, dict):
+                nxt = {}
+                cursor[part] = nxt
+            cursor = nxt
+        cursor[parts[-1]] = value
+    return out

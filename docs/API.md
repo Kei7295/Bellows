@@ -129,8 +129,8 @@ BETA 没有自动抽取与向量检索，记忆只做展示与管理。
 | --- | --- | --- |
 | GET | `/api/logs` | 支持 `level`、`source`、`limit` 等过滤 |
 | GET | `/api/audit` | 审计记录 |
-| GET | `/api/settings` | 设置对象 |
-| PUT | `/api/settings` | 整体保存设置 |
+| GET | `/api/settings` | 嵌套设置对象（如 `{appearance: {...}, demo: {enabled: true}}`），返回前会把 SQLite 中的点号 key 反解为嵌套结构 |
+| PUT | `/api/settings` | 接收嵌套对象，内核自动拍平为 `a.b.c` 形式存进 SQLite；每次保存会记录审计日志 |
 
 ## 调试
 
@@ -151,5 +151,12 @@ curl -s -X POST http://127.0.0.1:7801/api/debug/inbound \
 | 200 | 成功 |
 | 400 | 请求内容无效（如空消息） |
 | 401 | Token 缺失或不匹配 |
-| 404 | 实例/会话/消息不存在 |
+| 404 | 实例/会话/消息不存在（`code: not_found`） |
+| 502 | ORBIT 探测失败（`code: orbit_unreachable`） |
 | 1008 | WebSocket 鉴权失败或实例不存在 |
+
+### 约定
+
+- 成功返回 `{ok: true, ...}`；失败返回 `{code: "<machine_code>", message: "..."}` 并带非 2xx HTTP 状态。
+- 实例状态统一为 `offline` / `connecting` / `online` / `error`，消息/事件里都用同一枚举。
+- 时间戳全为 UTC ISO-8601（`2026-12-14T12:34:56Z`）。

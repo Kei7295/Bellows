@@ -67,9 +67,11 @@ class DemoEngine:
         while self._running:
             try:
                 await asyncio.sleep(rnd.uniform(11, 18))
-                if not self._demo_instances():
+                enabled = self.db.setting("demo.enabled", True)
+                self._apply_offline_sync(enabled)
+                if not enabled:
                     continue
-                if not self.db.setting("demo.enabled", True):
+                if not self._demo_instances():
                     continue
                 await self._emit_one(rnd)
                 await self._heartbeat()
@@ -78,6 +80,37 @@ class DemoEngine:
             except Exception as exc:  # keep the demo loop alive
                 entry = self.db.log("error", "demo", f"演示管线异常：{exc}")
                 self.bus.publish("log.appended", entry)
+
+    def _apply_offline_sync(self, enabled: bool) -> None:
+        """Keep instance status aligned with the demo.enabled toggle.
+
+        When the user turns the demo off AND instances_offline is true, all
+        demo instances become offline immediately. Turning the demo back on
+        flips status back to online so the loop can recover without a restart.
+        """
+        offline = self.db.setting("demo.instances_offline", True)
+        if not offline:
+            return
+        target = "offline" if not enabled else "online"
+        rows = self.db.query(
+            "SELECT id, status FROM instances WHERE mode='demo' AND status<>?",
+            (target,),
+        )
+        for row in rows:
+            latency = 24 if target == "online" else None
+            if latency is None:
+                self.db.execute(
+                    "UPDATE instances SET status=?, latency_ms=NULL, updated_at=? WHERE id=?",
+                    (target, now_iso(), row["id"]),
+                )
+            else:
+                self.db.execute(
+                    "UPDATE instances SET status=?, latency_ms=?, updated_at=? WHERE id=?",
+                    (target, latency, now_iso(), row["id"]),
+                )
+            self.bus.publish(
+                "instance.status", {"id": row["id"], "status": target, "latency_ms": latency}
+            )
 
     async def _emit_one(self, rnd: random.Random) -> None:
         streams = self.db.query(

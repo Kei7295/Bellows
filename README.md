@@ -2,7 +2,7 @@
 
 <img src="assets/mascot.jpg" width="150" align="right" alt="Bellows 吉祥物：从风箱里探头的炉火精灵">
 
-[![version](https://img.shields.io/badge/version-0.0.1--beta-orange?style=flat-square)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-0.0.2--beta.1-orange?style=flat-square)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-AGPL--3.0-blue?style=flat-square)](LICENSE)
 [![python](https://img.shields.io/badge/python-3.12%2B-3776AB?style=flat-square)](https://www.python.org/)
 [![vue](https://img.shields.io/badge/vue-3-42b883?style=flat-square)](https://vuejs.org/)
