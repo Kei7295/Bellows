@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=84.2.1"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,9 +8,9 @@ version = "0.0.2b1"
 description = "Bellows (风箱) local core: instances, OneBot v11, demo pipeline, REST/WS API"
 requires-python = ">=3.12"
 dependencies = [
-  "fastapi>=0.115",
-  "uvicorn[standard]>=0.30",
-  "websockets>=12",
+  "fastapi>=0.168.0",
+  "uvicorn[standard]>=0.56.0",
+  "websockets>=17.4",
 ]
 
 [tool.setuptools.packages.find]

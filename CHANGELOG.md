@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+### 变更
+
+- 依赖升级到当前最新稳定版：内核 fastapi 0.168 / uvicorn 0.56 / websockets 17 / pytest 9 / httpx 0.29 / ruff 0.17；工作台 vue 3.5.47 / vue-router 5 / pinia 4 / vite 8.4 / tailwindcss 4.3.5 / vue-tsc 3.4；桌面壳 tauri 2.13.1 / tauri-build 2.8.1。
+- 桌面壳 `rust-version` 随 tauri 2.13 提升到 1.92。
+- `typescript` 停在 6.0.x、`lucide-vue-next` 停在 0.577.x：TS 7 移除了 `typescript/lib/tsc` 入口导致 `vue-tsc` 无法启动；`lucide-vue-next` 1.0 与 `fuxsto-design` 1.0.5 的 peer 约束（`^0.577.0`）冲突且已被标记 deprecated。
+
 ## [0.0.2-beta.1] - 2026-12-14
 
 v0.0.2 系列的首个 beta：在反向 WS 之上补齐 ORBIT 正向外连，同时把「演示管线可开关」与「API 错误码/设置契约」这两条稳定化项落了地。
